@@ -690,8 +690,8 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 /* The character at the bottom right: a developer standing at a desk. The figure
    is from Open Peeps by Pablo Stanley (CC0), turned into the site's green; the
    desk is drawn here. He types while the page's text is being typed and plays
-   with a controller when it stops. Pull his plug and he throws the keyboard at
-   the screen; pull it again, as often as you like, and he walks up and punches it.
+   with a controller when it stops. Pull his plug, as often as you like, and he
+   walks up to the screen and punches it.
    The figure is cut into body, upper arm, forearm and head. A pose is a set of
    angles on those joints (the --variables on .buddy); moving between poses is a
    transition, and the small repeating movements run on an inner group (.m-l) so
@@ -733,8 +733,7 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy__man .m-face--angry, .buddy.is-angry .m-face--calm { display: none; }
 .buddy.is-angry .m-face--angry { display: inline; }
 .buddy__man .m-kb, .buddy__man .m-pad { display: none; }
-.buddy.has-kb .m-kb, .buddy.has-pad .m-pad { display: inline; }
-.buddy.has-kb .d-kb, .buddy.no-kb .d-kb { display: none; }
+.buddy.has-pad .m-pad { display: inline; }
 /* Fists. With .has-fist the open hand on the keyboard is swapped for a fist on
    the same wrist, and the arm that rests in his pocket gives way to a second
    arm, drawn for this, that can come up and punch. While a fist is out at the
@@ -770,9 +769,6 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy.is-gaming { --fore: -34deg; --upper: 3deg; --head: -3deg; }
 .buddy.is-win    { --upper: -74deg; --fore: -52deg; --head: -9deg; --lean: -3deg; --t: 0.26s; }
 .buddy.is-shock  { --upper: -16deg; --fore: -50deg; --head: -10deg; --lean: -5deg; --t: 0.15s; }
-.buddy.is-grab   { --fore: 6deg; --head: 9deg; --lean: 4deg; --t: 0.24s; }
-.buddy.is-windup { --upper: -66deg; --fore: -62deg; --head: -6deg; --lean: -9deg; --t: 0.3s; }
-.buddy.is-throw  { --upper: 24deg; --fore: 4deg; --head: 6deg; --lean: 11deg; --t: 0.11s; --ease: cubic-bezier(0.2, 0.9, 0.3, 1); }
 /* both fists up; then each punch is a slow pull back and a sudden strike, first with one arm, then the other */
 .buddy.is-fists  { --upper: -30deg; --fore: -78deg; --head: 2deg; --b-upper: 22deg; --b-fore: -172deg; --t: 0.2s; }
 .buddy.is-wind-a { --upper: -58deg; --fore: -96deg; --lean: -5deg; --head: -3deg; --b-upper: 22deg; --b-fore: -172deg; --t: 0.26s; --ease: ease-out; }
@@ -854,15 +850,12 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 @keyframes buddy-shiver { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
 @keyframes buddy-steam { 0%, 100% { opacity: 0.2; transform: translateY(2px); } 50% { opacity: 0.7; transform: translateY(-5px); } }
 
-/* things that leave the corner: the keyboard in the air, the fist, the flash
-   and the cracks they leave on the glass */
-.buddy-fly, .buddy-fist { position: fixed; left: 0; top: 0; z-index: 36; pointer-events: none; will-change: transform; }
-.buddy-fly { width: 300px; }
-.buddy-fist { width: 200px; }
-.buddy-fly svg, .buddy-fist svg { display: block; width: 100%; height: auto; overflow: visible; }
-.buddy-fly *, .buddy-fist * { fill: var(--ink); stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.buddy-fly .f-line, .buddy-fist .f-line { fill: none; }
-.buddy-fly .f-key { stroke-width: 1.4; }
+/* things that leave the corner: the fist, the flash and the cracks it leaves
+   on the glass */
+.buddy-fist { position: fixed; left: 0; top: 0; z-index: 36; pointer-events: none; will-change: transform; width: 200px; }
+.buddy-fist svg { display: block; width: 100%; height: auto; overflow: visible; }
+.buddy-fist * { fill: var(--ink); stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.buddy-fist .f-line { fill: none; }
 .buddy-flash { position: fixed; inset: 0; z-index: 34; pointer-events: none; background: #eafff2; opacity: 0; }
 .buddy-crack {
   position: fixed; z-index: 35; pointer-events: none; overflow: visible; transform: translate(-50%, -50%);
