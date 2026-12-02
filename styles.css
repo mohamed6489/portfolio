@@ -687,148 +687,165 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .cursor__ring.is-ink::before { border-color: var(--ink); background-color: rgba(5, 7, 6, 0.1); box-shadow: none; }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 
-/* The character at the bottom right: a developer at a desk, drawn in green lines
-   only. He types while the page's text is being typed, and picks up a controller
-   when it stops. Pull his plug and he throws a slipper at the screen.
-   Every shape is filled with the page colour, so a shape in front hides the
-   lines behind it. A pose is a set of angles on the joints (the --variables on
-   .buddy); moving between poses is a transition, and the small repeating
-   movements run on an inner group (.b-l) so the two never fight. main.js picks
-   the pose. Without the script he sits in the typing pose and nothing moves. */
+/* The character at the bottom right: a developer standing at a desk. The figure
+   is from Open Peeps by Pablo Stanley (CC0), turned into the site's green; the
+   desk is drawn here. He types while the page's text is being typed and plays
+   with a controller when it stops. Pull his plug and he throws the keyboard at
+   the screen; pull it again, as often as you like, and he walks up and punches it.
+   The figure is cut into body, upper arm, forearm and head. A pose is a set of
+   angles on those joints (the --variables on .buddy); moving between poses is a
+   transition, and the small repeating movements run on an inner group (.m-l) so
+   the two never fight. main.js picks the pose. Without the script he stands in
+   the typing pose and nothing moves. */
 .buddy {
-  position: fixed; right: clamp(6px, 2vw, 26px); bottom: 0; z-index: 25; width: 170px;
+  position: fixed; right: clamp(6px, 2vw, 26px); bottom: 0; z-index: 25; width: 270px; aspect-ratio: 740 / 720;
   pointer-events: none; user-select: none;
-  --lean: -3deg; --head: -2deg; --near-1: 22deg; --near-2: 80deg; --hand: 0deg; --far-1: 14deg; --far-2: 92deg;
-  --t: 0.38s; --ease: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --lean: 0deg; --head: 0deg; --upper: 0deg; --fore: 0deg;
+  --t: 0.36s; --ease: cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 /* a soft patch of the page colour behind him, so text passing under does not tangle with the lines */
 .buddy::before {
-  content: ""; position: absolute; inset: -14% -10% 0 -10%; z-index: -1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 94%, transparent) 58%, transparent);
+  content: ""; position: absolute; inset: -6% -8% 0 -8%; z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 94%, transparent) 62%, transparent);
 }
-.buddy__art { display: block; width: 100%; height: auto; overflow: visible; }
-.buddy__art * { fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.buddy__art rect, .buddy__art circle, .buddy__art .b-solid { fill: var(--ink); }
-.buddy__art .b-hatched { fill: url(#buddy-hatch); }
-.buddy__art .b-hatch { stroke-width: 1; }
-.buddy__art .b-eye, .buddy__art .b-dot { fill: var(--green); stroke: none; }
-.buddy__art .b-floor { opacity: 0.35; }
-.buddy__art .b-steam, .buddy__art .b-glow path { opacity: 0.6; stroke-width: 1.6; }
-.buddy__art .b-upper--far, .buddy__art .b-upper--far * { stroke: #2f8a55; }
-.buddy__art .b-only-hood, .buddy--hood .b-only-face { display: none; }
-.buddy--hood .b-only-hood { display: inline; }
-.buddy__art .b-pad, .buddy__art .b-slipper, .buddy__art .b-cable--out { display: none; }
-.buddy.has-pad .b-pad, .buddy.has-slipper .b-slipper { display: inline; }
+.buddy__desk { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.buddy__desk *, .buddy__man .m-kb *, .buddy__man .m-pad * { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.buddy__desk .d-solid, .buddy .k-solid { fill: var(--ink); }
+.buddy .k-thin { stroke-width: 2.4; }
+.buddy .k-dot { fill: var(--green); stroke: none; }
+.buddy__desk .d-kb *, .buddy__man .m-kb * { stroke-width: 3.4; }
+.buddy__desk .d-kb .k-thin, .buddy__man .m-kb .k-thin { stroke-width: 1.8; }
+.buddy__desk .d-floor { opacity: 0.35; }
+.buddy__desk .d-faint { opacity: 0.5; }
+.buddy__desk .d-top { stroke-width: 9; }
+.buddy__desk .b-glow path, .buddy__desk .b-steam { stroke-width: 4; opacity: 0.7; }
+.buddy__desk .b-cable--out { display: none; }
 
-/* joints */
-.buddy__art .b-lean, .buddy__art .b-head, .buddy__art .b-upper, .buddy__art .b-fore, .buddy__art .b-hand, .buddy__art .b-plug {
+.buddy__man {
+  position: absolute; left: 54.054%; top: 1.389%; display: block; width: 43.378%; height: auto; overflow: visible;
+  transform-origin: 50% 100%; will-change: transform;
+}
+.buddy__man .m-bg { fill: var(--ink); }
+.buddy__man .m-ink { fill: var(--green); }
+.buddy__man .m-hatched { fill: url(#buddy-hatch); stroke: var(--green); stroke-width: 3; stroke-linejoin: round; }
+.buddy__man .m-hatched--fine { stroke-width: 2.4; }
+.buddy__man .m-hatchline { fill: none; stroke: var(--green); stroke-width: 2.4; }
+.buddy__man .m-face--angry, .buddy.is-angry .m-face--calm { display: none; }
+.buddy.is-angry .m-face--angry { display: inline; }
+.buddy__man .m-kb, .buddy__man .m-pad { display: none; }
+.buddy.has-kb .m-kb, .buddy.has-pad .m-pad { display: inline; }
+.buddy.has-kb .d-kb, .buddy.no-kb .d-kb { display: none; }
+/* the controller stays level while the forearm that holds it is raised */
+.buddy__man .m-pad { transform-box: fill-box; transform-origin: center; transform: rotate(calc(var(--fore) * -1 - var(--upper))); }
+
+/* joints (the figure is mirrored, so a positive angle turns it anticlockwise on screen) */
+.buddy__man .m-lean, .buddy__man .m-head, .buddy__man .m-upper, .buddy__man .m-fore, .buddy__desk .b-plug {
   transition: transform var(--t) var(--ease);
 }
-.buddy__art .b-lean { transform-origin: 166px 138px; transform: rotate(var(--lean)); }
-.buddy__art .b-head { transform-origin: 150px 80px; transform: rotate(var(--head)); }
-.buddy__art .b-upper { transform-origin: 150px 94px; }
-.buddy__art .b-fore { transform-origin: 150px 119px; }
-.buddy__art .b-hand { transform-origin: 150px 153px; }
-.buddy__art .b-upper--near { transform: rotate(var(--near-1)); }
-.buddy__art .b-fore--near { transform: rotate(var(--near-2)); }
-.buddy__art .b-hand--near { transform: rotate(var(--hand)); }
-.buddy__art .b-upper--far { transform: rotate(var(--far-1)); }
-.buddy__art .b-fore--far { transform: rotate(var(--far-2)); }
-.buddy__art .b-lean > .b-l { transform-origin: 166px 138px; }
-.buddy__art .b-head > .b-l { transform-origin: 150px 80px; }
-.buddy__art .b-fore > .b-l { transform-origin: 150px 119px; }
-.buddy__art .b-hand > .b-l { transform-origin: 150px 153px; }
+.buddy__man .m-lean, .buddy__man .m-lean > .m-l { transform-origin: 160px 690px; }
+.buddy__man .m-head, .buddy__man .m-head > .m-l { transform-origin: 146px 110px; }
+.buddy__man .m-upper { transform-origin: 208px 156px; }
+.buddy__man .m-fore, .buddy__man .m-fore > .m-l { transform-origin: 221px 250px; }
+.buddy__man .m-lean { transform: rotate(var(--lean)); }
+.buddy__man .m-head { transform: rotate(var(--head)); }
+.buddy__man .m-upper { transform: rotate(var(--upper)); }
+.buddy__man .m-fore { transform: rotate(var(--fore)); }
 
 /* poses */
-.buddy.is-idle   { --lean: -1deg; --head: 1deg; --near-1: 20deg; --near-2: 78deg; --far-1: 12deg; --far-2: 88deg; }
-.buddy.is-reach  { --lean: -10deg; --head: -8deg; --near-1: 36deg; --near-2: 12deg; --far-1: 16deg; --far-2: 84deg; --t: 0.3s; }
-.buddy.is-gaming { --lean: 7deg; --head: 2deg; --near-1: -25deg; --near-2: 135deg; --hand: -117deg; --far-1: -31deg; --far-2: 139deg; }
-.buddy.is-win    { --lean: 11deg; --head: 9deg; --near-1: 152deg; --near-2: -22deg; --hand: -40deg; --far-1: 138deg; --far-2: -14deg; --t: 0.28s; }
-.buddy.is-shock  { --lean: 9deg; --head: 10deg; --near-1: 118deg; --near-2: 42deg; --far-1: 104deg; --far-2: 52deg; --t: 0.16s; }
-.buddy.is-grab   { --lean: -22deg; --head: -12deg; --near-1: 30deg; --near-2: 6deg; --far-1: 20deg; --far-2: 70deg; --t: 0.3s; }
-.buddy.is-windup { --lean: 13deg; --head: 6deg; --near-1: -138deg; --near-2: -62deg; --hand: -20deg; --far-1: 40deg; --far-2: 70deg; --t: 0.26s; }
-.buddy.is-throw  { --lean: -15deg; --head: -5deg; --near-1: 78deg; --near-2: 8deg; --far-1: -20deg; --far-2: 40deg; --t: 0.12s; --ease: cubic-bezier(0.2, 0.9, 0.3, 1); }
-.buddy.is-tug    { --lean: -18deg; --head: -9deg; --near-1: 44deg; --near-2: 52deg; --far-1: 30deg; --far-2: 66deg; --t: 0.3s; }
-.buddy.is-guard  { --lean: -9deg; --head: 4deg; --near-1: 38deg; --near-2: 60deg; --far-1: 16deg; --far-2: 88deg; }
+.buddy.is-idle   { --fore: -5deg; --head: -2deg; }
+.buddy.is-reach  { --fore: 76deg; --head: 7deg; --lean: 1deg; --t: 0.3s; }
+.buddy.is-gaming { --fore: -34deg; --upper: 3deg; --head: -3deg; }
+.buddy.is-win    { --upper: -74deg; --fore: -52deg; --head: -9deg; --lean: -3deg; --t: 0.26s; }
+.buddy.is-shock  { --upper: -16deg; --fore: -50deg; --head: -10deg; --lean: -5deg; --t: 0.15s; }
+.buddy.is-grab   { --fore: 6deg; --head: 9deg; --lean: 4deg; --t: 0.24s; }
+.buddy.is-windup { --upper: -66deg; --fore: -62deg; --head: -6deg; --lean: -9deg; --t: 0.3s; }
+.buddy.is-throw  { --upper: 24deg; --fore: 4deg; --head: 6deg; --lean: 11deg; --t: 0.11s; --ease: cubic-bezier(0.2, 0.9, 0.3, 1); }
+.buddy.is-fists  { --upper: -30deg; --fore: -78deg; --head: 2deg; --t: 0.2s; }
+.buddy.is-bend   { --upper: 38deg; --fore: 34deg; --head: 12deg; --t: 0.3s; }
 /* the mouse is on his plug, or he is just checking on it: he stops and looks */
-.buddy.is-watch, .buddy.is-glance { --lean: -7deg; --head: -17deg; --t: 0.2s; }
+.buddy.is-watch, .buddy.is-glance { --head: 15deg; --lean: 2deg; --t: 0.2s; }
 
 /* the small repeating movements */
-.buddy.is-typing .b-fore--near > .b-l { animation: buddy-tap 0.23s ease-in-out infinite alternate; }
-.buddy.is-typing .b-fore--far > .b-l { animation: buddy-tap 0.23s ease-in-out -0.115s infinite alternate; }
-.buddy.is-typing .b-head > .b-l { animation: buddy-bob 1.3s ease-in-out infinite alternate; }
+.buddy.is-typing .m-fore > .m-l { animation: buddy-tap 0.2s ease-in-out infinite alternate; }
+.buddy.is-typing .m-head > .m-l { animation: buddy-bob 1.3s ease-in-out infinite alternate; }
 .buddy.is-typing .b-glow path { transform-box: fill-box; transform-origin: left center; animation: buddy-code 0.9s steps(4) infinite; }
 .buddy.is-typing .b-glow path:nth-child(2) { animation-delay: -0.3s; }
 .buddy.is-typing .b-glow path:nth-child(3) { animation-delay: -0.6s; }
-.buddy.is-gaming .b-lean > .b-l { animation: buddy-sway 1.15s ease-in-out infinite alternate; }
-.buddy.is-gaming .b-head > .b-l { animation: buddy-bob 0.8s ease-in-out infinite alternate; }
-.buddy.is-gaming .b-hand > .b-l { animation: buddy-mash 0.17s ease-in-out infinite alternate; }
-.buddy.is-gaming .b-fore--near > .b-l { animation: buddy-jig 0.46s ease-in-out infinite alternate; }
-.buddy.is-gaming .b-fore--far > .b-l { animation: buddy-jig 0.46s ease-in-out -0.2s infinite alternate; }
-.buddy.is-win .b-lean > .b-l { animation: buddy-hop 0.3s ease-out 3 alternate; }
-.buddy.is-shock .b-lean > .b-l { animation: buddy-shiver 0.08s linear infinite alternate; }
-.buddy.is-no .b-head > .b-l { animation: buddy-no 0.16s ease-in-out 4 alternate; }
-.buddy.is-watch .b-l, .buddy.is-watch .b-glow path, .buddy.is-glance .b-l, .buddy.is-glance .b-glow path { animation-play-state: paused; }
-.buddy__art .b-eye { transform-box: fill-box; transform-origin: center; animation: buddy-blink 4.3s infinite; }
-.buddy__art .b-steam { animation: buddy-steam 2.6s ease-in-out infinite; }
+.buddy.is-gaming .m-lean > .m-l { animation: buddy-sway 1.15s ease-in-out infinite alternate; }
+.buddy.is-gaming .m-head > .m-l { animation: buddy-bob 0.8s ease-in-out infinite alternate; }
+.buddy.is-gaming .m-fore > .m-l { animation: buddy-jig 0.19s ease-in-out infinite alternate; }
+.buddy.is-win .m-lean > .m-l { animation: buddy-hop 0.3s ease-out 3 alternate; }
+.buddy.is-shock .m-lean > .m-l { animation: buddy-shiver 0.08s linear infinite alternate; }
+.buddy.is-watch .m-l, .buddy.is-watch .b-glow path, .buddy.is-glance .m-l, .buddy.is-glance .b-glow path { animation-play-state: paused; }
+.buddy__desk .b-steam { animation: buddy-steam 2.6s ease-in-out infinite; }
 
 /* Hints that the plug can be pulled, shown only once the script is running
-   (.is-live). The plug glows all the time it is in the wall. Until the first
-   pull (.is-known) it also twitches and sparks every few seconds, and a tag
-   beside it says not to. */
-.buddy__art .b-halo { fill: var(--green); stroke: none; opacity: 0; }
-.buddy__art .b-spark { opacity: 0; stroke-width: 1.6; transform-origin: 14px 142px; }
-.buddy__art .b-plug-w { transform-origin: 14px 152px; }
+   (.is-live). Gold sparks flicker round the plug and it glows for as long as it
+   has power, and a tag beside it says not to touch it; both stay for good.
+   Until the first pull (.is-known) the plug also twitches every few seconds. */
+.buddy__desk .b-halo { fill: #ffc94d; stroke: none; opacity: 0; }
+.buddy__desk .b-spark { opacity: 0; transform-origin: -290px 520px; filter: drop-shadow(0 0 6px rgba(255, 196, 77, 0.95)); }
+.buddy__desk .b-spark, .buddy__desk .b-spark * { stroke: #ffc94d; stroke-width: 7.5; }
+.buddy__desk .b-plug-w { transform-origin: -290px 548px; }
 .buddy.is-live:not(.is-unplugged) .b-halo { animation: buddy-halo 2.2s ease-in-out infinite; }
+.buddy.is-live:not(.is-unplugged) .b-spark { animation: buddy-spark 1.25s linear infinite; }
 .buddy.is-live:not(.is-known):not(.is-unplugged) .b-plug-w { animation: buddy-twitch 3.6s ease-in-out infinite; }
-.buddy.is-live:not(.is-known):not(.is-unplugged) .b-spark { animation: buddy-spark 3.6s linear infinite; }
 .buddy__sign {
-  position: absolute; right: calc(100% - 10px); top: 30%; padding: 4px 8px 5px;
-  border: 1px dashed var(--green); border-radius: 6px; background: color-mix(in srgb, var(--ink) 92%, transparent);
-  color: var(--green); font: 600 10px/1.25 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+  position: absolute; right: 87%; top: 43%; padding: 5px 10px 6px;
+  border: 1.5px dashed var(--green); border-radius: 8px; background: color-mix(in srgb, var(--ink) 92%, transparent);
+  color: var(--green); font: 700 11.7px/1.25 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
   text-align: center; white-space: nowrap; transform: rotate(-6deg); opacity: 0; transition: opacity 0.4s;
 }
 .buddy__sign svg {
-  position: absolute; left: calc(100% - 22px); top: calc(100% + 1px); width: 26px; height: auto; overflow: visible;
-  fill: none; stroke: var(--green); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  position: absolute; left: calc(100% - 25px); top: calc(100% + 1px); width: 30.6px; height: auto; overflow: visible;
+  fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
 }
 .buddy.is-live .buddy__sign { opacity: 1; animation: buddy-sign 3.6s ease-in-out infinite; }
-.buddy.is-live.is-known .buddy__sign { opacity: 0; animation: none; }
 
-/* the plug out of the wall, and the laptop without power */
-.buddy.is-unplugged .b-plug { transform-origin: 14px 139px; transform: translate(-3px, -13px) rotate(-16deg); }
+/* the plug out of the wall, and the screen without power */
+.buddy.is-unplugged .b-plug { transform-origin: -290px 504px; transform: translate(-14px, -68px) rotate(-18deg); }
 .buddy.is-unplugged .b-cable--in { display: none; }
 .buddy.is-unplugged .b-cable--out { display: inline; }
 .buddy.is-off .b-glow { display: none; }
 .buddy.is-off .b-lid { stroke: #2f8a55; }
-.buddy__art .b-plug-hit { fill: transparent; stroke: none; pointer-events: all; cursor: var(--cur-hand); }
+.buddy__desk .b-plug-hit { fill: transparent; stroke: none; pointer-events: all; cursor: var(--cur-hand); }
 .has-cursor .buddy .b-plug-hit { cursor: var(--cur-hand) !important; }
 .cursor.is-away { opacity: 0; }
-/* reduced motion: he sits still, and the plug is only a drawing */
+/* reduced motion: he stands still, and the plug is only a drawing */
 .buddy.is-still .b-plug-hit { pointer-events: none; }
-.buddy.is-still .b-eye, .buddy.is-still .b-steam { animation: none; }
+.buddy.is-still .b-steam { animation: none; }
 
-@keyframes buddy-halo { 0%, 100% { opacity: 0.05; } 50% { opacity: 0.22; } }
+@keyframes buddy-halo { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.32; } }
 @keyframes buddy-twitch { 0%, 82%, 100% { transform: rotate(0deg); } 86% { transform: rotate(-9deg); } 90% { transform: rotate(8deg); } 94% { transform: rotate(-5deg); } 97% { transform: rotate(3deg); } }
-@keyframes buddy-spark { 0%, 84%, 100% { opacity: 0; transform: scale(0.6); } 88% { opacity: 1; transform: scale(1); } 95% { opacity: 0; transform: scale(1.35); } }
+@keyframes buddy-spark {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  12% { opacity: 0.15; transform: scale(0.95); }
+  22% { opacity: 1; transform: scale(1.18); }
+  40% { opacity: 0; transform: scale(0.85); }
+  55% { opacity: 1; transform: scale(1.05); }
+  68% { opacity: 0.2; transform: scale(1); }
+  80% { opacity: 1; transform: scale(1.2); }
+}
 @keyframes buddy-sign { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-3px); } }
-@keyframes buddy-tap { from { transform: rotate(-3.2deg); } to { transform: rotate(2.4deg); } }
+@keyframes buddy-tap { from { transform: rotate(-2.6deg); } to { transform: rotate(2.2deg); } }
 @keyframes buddy-bob { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
 @keyframes buddy-code { from { transform: scaleX(0.25); } to { transform: scaleX(1); } }
-@keyframes buddy-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.6deg); } }
-@keyframes buddy-mash { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
-@keyframes buddy-jig { from { transform: rotate(-2deg); } to { transform: rotate(2.4deg); } }
-@keyframes buddy-hop { from { transform: translateY(0); } to { transform: translateY(-5px); } }
-@keyframes buddy-shiver { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
-@keyframes buddy-no { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
-@keyframes buddy-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.1); } }
-@keyframes buddy-steam { 0%, 100% { opacity: 0.2; transform: translateY(1px); } 50% { opacity: 0.7; transform: translateY(-2px); } }
+@keyframes buddy-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
+@keyframes buddy-jig { from { transform: rotate(-2deg); } to { transform: rotate(2.2deg); } }
+@keyframes buddy-hop { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+@keyframes buddy-shiver { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes buddy-steam { 0%, 100% { opacity: 0.2; transform: translateY(2px); } 50% { opacity: 0.7; transform: translateY(-5px); } }
 
-/* the slipper in the air, and the cracks it leaves where it hits the glass */
-.buddy-fly { position: fixed; left: 0; top: 0; z-index: 36; width: 100px; pointer-events: none; will-change: transform; }
-.buddy-fly svg { display: block; width: 100%; height: auto; overflow: visible; }
-.buddy-fly * { fill: var(--ink); stroke: var(--green); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.buddy-fly .b-line { fill: none; }
+/* things that leave the corner: the keyboard in the air, the fist, the flash
+   and the cracks they leave on the glass */
+.buddy-fly, .buddy-fist { position: fixed; left: 0; top: 0; z-index: 36; pointer-events: none; will-change: transform; }
+.buddy-fly { width: 300px; }
+.buddy-fist { width: 200px; }
+.buddy-fly svg, .buddy-fist svg { display: block; width: 100%; height: auto; overflow: visible; }
+.buddy-fly *, .buddy-fist * { fill: var(--ink); stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.buddy-fly .f-line, .buddy-fist .f-line { fill: none; }
+.buddy-fly .f-key { stroke-width: 1.4; }
+.buddy-flash { position: fixed; inset: 0; z-index: 34; pointer-events: none; background: #eafff2; opacity: 0; }
 .buddy-crack {
   position: fixed; z-index: 35; pointer-events: none; overflow: visible; transform: translate(-50%, -50%);
   animation: buddy-crack 2.5s ease-in forwards;
@@ -842,11 +859,11 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 @keyframes buddy-crack-draw { to { stroke-dashoffset: 0; } }
 
 @media (max-width: 640px) {
-  .buddy { width: 92px; right: 4px; }
-  .buddy__art * { stroke-width: 2.6; }
-  .buddy__art .b-hatch { stroke-width: 1.2; }
-  .buddy__sign { top: 2%; right: calc(100% - 6px); font-size: 9px; padding: 3px 6px 4px; }
+  .buddy { width: 158px; right: 2px; }
+  .buddy__sign { top: 39%; right: 86%; font-size: 9px; padding: 4px 6px 4px; }
+  .buddy__sign svg { left: calc(100% - 20px); width: 21.6px; }
   /* a finger needs more to aim at than the drawn plug */
-  .buddy__art .b-plug-hit { transform-box: fill-box; transform-origin: center; transform: scale(2); }
+  .buddy__desk .b-plug-hit { transform-box: fill-box; transform-origin: center; transform: scale(1.15); }
+  .buddy__desk .b-spark, .buddy__desk .b-spark * { stroke-width: 10; }
 }
 @media print { .buddy { display: none; } }

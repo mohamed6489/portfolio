@@ -811,27 +811,29 @@ window.__desk = (function () {
   setTimeout(function () { typeCmd(0); }, 500);
 })();
 
-// The character at the bottom right. He types while the page's text is being
-// typed, and when it has been quiet for a moment he takes a controller from
-// under the desk and plays. Pull his plug (the mouse turns into a hand over it,
-// and he looks round) and the laptop dies, the page's typing stops, and he
-// throws a slipper that grows towards the middle of the screen, hits the glass,
-// cracks it and drops. Then he tugs the cable, the plug goes back in, and
-// everything carries on. The second pull earns two slippers; after the third he
-// keeps hold of the cable for a while and the plug will not come out.
-// With reduced motion he sits still and the plug is only a drawing.
+// The character at the bottom right, standing at his desk. He types while the
+// page's text is being typed, and when it has been quiet for a moment he takes
+// a controller out of his pocket and plays. Pull his plug (the mouse turns into
+// a hand over it, and he looks round) and the screen dies and the page's typing
+// stops. The first time he lifts the keyboard off the desk and throws it: it
+// tumbles towards the middle of the screen, hits the glass, cracks it and
+// drops. Every time after that, however often, he walks up to the glass himself
+// and punches it three times. Either way he then walks to the socket, bends, puts the
+// plug back and returns to the desk. With reduced motion he stands still and
+// the plug is only a drawing.
 (function () {
   var wrap = document.querySelector(".buddy");
   var DESK = window.__desk;
-  if (!wrap || !DESK) return;
+  var man = wrap && wrap.querySelector(".buddy__man");
+  if (!wrap || !man || !DESK) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { wrap.classList.add("is-still"); return; }
 
   wrap.classList.add("is-live");                       // the plug works from here on: its hints may show
-  var POSES = ["typing", "idle", "reach", "gaming", "win", "shock", "grab", "windup", "throw", "tug", "guard"];
+  var POSES = ["typing", "idle", "reach", "gaming", "win", "shock", "grab", "windup", "throw", "fists", "bend"];
   var gen = 0;            // goes up whenever he changes his mind, so steps planned earlier are dropped
   var busy = false;       // in the middle of the plug scene
   var playing = false;    // the controller is what he goes back to when nothing is being typed
-  var guarding = false, pulls = 0, idleTimer = 0, winTimer = 0;
+  var pulls = 0, idleTimer = 0, winTimer = 0;
 
   function pose(name) { for (var i = 0; i < POSES.length; i++) wrap.classList.toggle("is-" + POSES[i], POSES[i] === name); }
   function has(name) { return wrap.classList.contains("is-" + name); }
@@ -842,7 +844,7 @@ window.__desk = (function () {
     gen++; clearTimeout(idleTimer); clearTimeout(winTimer);
     if (!playing) { pose("typing"); return; }
     playing = false;
-    pose("reach");                                     // puts the controller back under the desk first
+    pose("reach");                                     // the controller goes back in his pocket first
     later(300, function () { flag("has-pad", false); pose("typing"); });
   }
   function toGaming() {
@@ -863,15 +865,15 @@ window.__desk = (function () {
   }
   // keyboard or controller, from what the page is doing
   function settle() {
-    if (busy || guarding) return;
+    if (busy) return;
     clearTimeout(idleTimer);
     if (DESK.typing > 0) { if (!has("typing")) toTyping(); return; }
     if (playing) { if (!has("gaming") && !has("win") && !has("reach")) toGaming(); return; }
     // typing has just stopped: hands rest after half a second, the controller comes out after a second more
     idleTimer = setTimeout(function () {
-      if (busy || guarding || DESK.typing > 0) return;
+      if (busy || DESK.typing > 0) return;
       gen++; pose("idle");
-      idleTimer = setTimeout(function () { if (!busy && !guarding && DESK.typing === 0) toGaming(); }, 1000);
+      idleTimer = setTimeout(function () { if (!busy && DESK.typing === 0) toGaming(); }, 1000);
     }, 500);
   }
   function resume() {
@@ -881,51 +883,122 @@ window.__desk = (function () {
     else { gen++; pose("idle"); settle(); }
   }
 
-  // ---------- the slipper ----------
-  var SLIPPER = "<svg viewBox='0 0 100 44' aria-hidden='true' focusable='false'>" +
-    "<path d='M4 22C4 8 18 4 34 5H70C88 5 96 12 96 22S88 39 70 39H34C18 40 4 36 4 22Z'/>" +
-    "<path class='b-line' d='M76 14v16M83 16v12M89 19v6'/>" +
-    "<path d='M26 22Q42 5 67 5L67 11Q46 12 34 22Q46 32 67 33L67 39Q42 39 26 22Z'/>" +
-    "<circle cx='30' cy='22' r='2.4'/></svg>";
-
-  function at(x, y, scale, deg) {
-    return "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%) scale(" + scale.toFixed(3) + ") rotate(" + deg + "deg)";
+  // ---------- walking ----------
+  // Where the man is, as an offset from his place at the desk: moved by x and y
+  // pixels, s times his size, leaning r degrees. He turns about his feet.
+  var at = { x: 0, y: 0, s: 1, r: 0 };
+  function css(o) { return "translate(" + o.x.toFixed(1) + "px," + o.y.toFixed(1) + "px) scale(" + o.s.toFixed(3) + ") rotate(" + o.r.toFixed(1) + "deg)"; }
+  // goes to a new place in ms; with steps he bobs and rocks on the way like someone walking
+  function move(to, ms, steps) {
+    var from = at, frames = [], n = steps ? Math.max(4, Math.round(ms / 150)) : 1, lift = man.offsetHeight * 0.022;
+    for (var i = 0; i <= n; i++) {
+      var p = i / n, odd = steps && i % 2 && i < n;
+      var s = from.s + (to.s - from.s) * p;
+      frames.push({
+        offset: p,
+        transform: css({ x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p - (odd ? lift * s : 0), s: s, r: from.r + (to.r - from.r) * p + (steps && i < n ? (i % 2 ? 2.4 : -2.4) : 0) })
+      });
+    }
+    man.style.transform = css(to);                       // where he ends up, whatever the animation does
+    if (man.animate) man.animate(frames, { duration: ms, easing: steps ? "linear" : "ease-in-out" });
+    at = to;
   }
-  function launch(nth) {
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var r = wrap.querySelector(".b-hand--near").getBoundingClientRect();
-    var sx = r.left + r.width / 2, sy = r.top + r.height / 2;
-    var tx = vw / 2 + (nth ? vw * 0.13 : -vw * 0.05), ty = vh / 2 + (nth ? -vh * 0.09 : vh * 0.03);
-    var big = Math.min(vw, vh) * 0.6 / 100;            // the element is 100px wide
+  // up against the glass: so large that only his head and chest fit on the screen
+  function close() {
+    var vw = window.innerWidth, vh = window.innerHeight, r = man.getBoundingClientRect();
+    var s = vh * 1.5 / r.height;
+    return { x: vw / 2 - (r.left + r.width / 2), y: vh * 0.07 + s * r.height - r.bottom, s: s, r: 0 };
+  }
+  // beside the socket, which is at the far left of the drawing
+  function socket(lean) { return { x: -311 * wrap.offsetWidth / 740, y: 0, s: 1, r: lean }; }
+
+  // ---------- what hits the glass ----------
+  function place(x, y, scale, deg, flip) {
+    return "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%) perspective(900px) scale(" + scale.toFixed(3) + ") rotate(" + deg + "deg) rotateX(" + (flip || 0) + "deg)";
+  }
+  function thing(name, svg) {
     var el = document.createElement("div");
-    el.className = "buddy-fly";
+    el.className = name;
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = SLIPPER;
-    if (!el.animate) { impact(tx, ty); return; }
-    el.style.transform = at(sx, sy, 0.2, -40);
+    el.innerHTML = svg;
+    return el;
+  }
+  // A keyboard drawn key by key: five rows, with the wide keys where they belong.
+  var KEYBOARD = (function () {
+    var rows = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.6], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.1], [1.8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.9],
+      [2.3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.4], [1.3, 1.2, 1.2, 5.6, 1.2, 1.2, 1, 1, 1]];
+    var u = 19.2, gap = 2.6, out = "<rect x='1.5' y='1.5' width='297' height='123' rx='10'/>";
+    for (var r = 0; r < rows.length; r++) {
+      for (var k = 0, x = 9.5; k < rows[r].length; k++) {
+        out += "<rect class='f-key' x='" + x.toFixed(1) + "' y='" + (9.5 + r * (u + gap)).toFixed(1) + "' width='" + (rows[r][k] * u - gap).toFixed(1) + "' height='" + u.toFixed(1) + "' rx='2.8'/>";
+        x += rows[r][k] * u;
+      }
+    }
+    return "<svg viewBox='0 0 300 126' aria-hidden='true' focusable='false'>" + out + "</svg>";
+  })();
+  // A fist coming straight at the glass: knuckles on top, thumb across the front.
+  var FIST = "<svg viewBox='0 0 200 190' aria-hidden='true' focusable='false'>" +
+    "<path d='M30 72Q26 42 54 38Q62 22 78 34Q92 20 108 32Q124 20 140 32Q158 24 170 40Q184 46 182 70L186 124Q186 162 152 170L72 176Q34 174 30 138Z'/>" +
+    "<path class='f-line' d='M70 40L68 94M108 36L108 96M146 36L148 94M34 96Q106 108 184 92'/>" +
+    "<path d='M38 122Q78 100 130 114Q150 120 144 138Q138 150 114 146L60 154Q34 154 38 122Z'/>" +
+    "<path class='f-line' d='M52 60q4 8 2 18M90 56q4 9 2 20M128 56q4 9 2 20M164 60q3 8 1 16'/></svg>";
+
+  function launchKeyboard(from) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var sx = from.left + from.width / 2, sy = from.top + from.height / 2;
+    var tx = vw * 0.47, ty = vh * 0.5, small = Math.max(0.12, from.width / 300), big = Math.min(vw * 0.86, vh * 1.5) / 300;
+    var el = thing("buddy-fly", KEYBOARD);
+    if (!el.animate) { impact(tx, ty, 1); return; }
+    el.style.transform = place(sx, sy, small, -20, 0);
     document.body.appendChild(el);
-    var spin = nth ? -380 : 400;
+    // it turns one and a half times and flips end over end twice on the way
+    el.animate([{ transform: place(sx, sy, small, -20, 0) }, { transform: place(tx, ty, big, 548, 720) }],
+      { duration: 720, easing: "cubic-bezier(0.45, 0, 0.85, 0.6)", fill: "forwards" });
     // Plain timers decide when it hits and when it is gone, so a browser that is
     // drawing slowly (a tab in the background) still gets the hit and the clean-up.
-    el.animate([{ transform: at(sx, sy, 0.2, -40) }, { transform: at(tx, ty, big, spin) }],
-      { duration: 620, easing: "cubic-bezier(0.5, 0, 0.85, 0.6)", fill: "forwards" });
     setTimeout(function () {
-      impact(tx, ty);
+      impact(tx, ty, 1);
       el.animate([
-        { transform: at(tx, ty, big, spin), offset: 0 },
-        { transform: at(tx, ty + 8, big * 0.95, spin + 4), offset: 0.2 },
-        { transform: at(tx - 30, vh + big * 70, big * 0.9, spin + 70), offset: 1 }
+        { transform: place(tx, ty, big, 548, 720), offset: 0 },
+        { transform: place(tx, ty + 8, big * 0.96, 551, 720), offset: 0.2 },
+        { transform: place(tx - 40, vh + big * 130, big * 0.9, 600, 760), offset: 1 }
       ], { duration: 1150, easing: "cubic-bezier(0.6, 0, 1, 0.7)", fill: "forwards" });
-    }, 620);
-    setTimeout(function () { el.remove(); }, 620 + 1150 + 60);
+    }, 720);
+    setTimeout(function () { el.remove(); }, 720 + 1150 + 60);
   }
-  // the screen takes the hit: the page jolts and the glass cracks
-  function impact(x, y) {
-    var shake = [{ transform: "translate(0,0)" }, { transform: "translate(-7px,5px)" }, { transform: "translate(6px,-4px)" },
-      { transform: "translate(-4px,3px)" }, { transform: "translate(2px,-1px)" }, { transform: "translate(0,0)" }];
+  function punch(nth) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    // left, right, then square in the middle
+    var side = [-0.08, 0.09, 0][nth % 3], x = vw / 2 + vw * side, y = vh * [0.52, 0.44, 0.5][nth % 3], big = Math.min(vw, vh) * (nth % 3 === 2 ? 1.2 : 1.05) / 200;
+    nth = nth % 2;                                     // which way the fist and the man tilt
+    var el = thing("buddy-fist", FIST);
+    if (!el.animate) { impact(x, y, 2); return; }
+    var start = place(vw / 2, vh * 0.66, big * 0.16, nth ? 14 : -14, 0), hit = place(x, y, big, nth ? -7 : 7, 0);
+    el.style.transform = start;
+    document.body.appendChild(el);
+    el.animate([{ transform: start }, { transform: hit }], { duration: 130, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" });
+    if (man.animate) man.animate([{ transform: css(at) }, { transform: css({ x: at.x, y: at.y, s: at.s * 1.07, r: nth ? 3 : -3 }) }, { transform: css(at) }], { duration: 420, easing: "ease-out" });
+    setTimeout(function () { impact(x, y, 2); }, 130);
+    setTimeout(function () {
+      el.animate([{ transform: hit, opacity: 1 }, { transform: place(vw / 2, vh * 0.7, big * 0.2, 0, 0), opacity: 0.2 }], { duration: 200, easing: "ease-in", fill: "forwards" });
+    }, 330);
+    setTimeout(function () { el.remove(); }, 560);
+  }
+  // the screen takes the hit: the page jolts and the glass cracks; a punch also flashes and, on a phone, buzzes
+  function impact(x, y, power) {
+    var a = power > 1 ? 15 : 7;
+    function to(dx, dy) { return { transform: "translate(" + (dx * a).toFixed(1) + "px," + (dy * a).toFixed(1) + "px)" }; }
+    var shake = [to(0, 0), to(-1, 0.7), to(0.9, -0.6), to(-0.6, 0.4), to(0.3, -0.15), to(0, 0)];
     Array.prototype.forEach.call(document.querySelectorAll("body > header, body > main, body > footer"), function (el) {
-      if (el.animate) el.animate(shake, { duration: 360, easing: "ease-out" });
+      if (el.animate) el.animate(shake, { duration: power > 1 ? 420 : 360, easing: "ease-out" });
     });
+    if (power > 1) {
+      var flash = thing("buddy-flash", "");
+      document.body.appendChild(flash);
+      if (flash.animate) flash.animate([{ opacity: 0.2 }, { opacity: 0 }], { duration: 200, easing: "ease-out" });
+      setTimeout(function () { flash.remove(); }, 220);
+      try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) { /* no vibration here */ }
+    }
     crack(x, y);
   }
   function crack(x, y) {
@@ -973,40 +1046,47 @@ window.__desk = (function () {
   }
 
   // ---------- the plug ----------
+  // From wherever he is: walks to the socket, bends, pushes the plug in, comes
+  // back to the desk and carries on. t is when to start, counted from the pull.
+  function plugBackIn(t, walk) {
+    later(t, function () { pose("idle"); move(socket(0), walk, true); });
+    later(t + walk, function () { pose("bend"); move(socket(-17), 280, false); });
+    later(t + walk + 420, function () { flag("is-unplugged", false); });
+    later(t + walk + 800, function () { flag("is-off", false); DESK.setPower(true); pose("idle"); move({ x: 0, y: 0, s: 1, r: 0 }, 720, true); });
+    later(t + walk + 1560, function () {
+      flag("is-angry", false); flag("no-kb", false);
+      resume();
+    });
+  }
   function pull() {
     if (busy) return;
-    if (guarding) {                                      // he has hold of the cable: a shake of the head, no more
-      flag("is-no", true);
-      setTimeout(function () { flag("is-no", false); }, 700);
-      return;
-    }
     busy = true; gen++; pulls++;
     clearTimeout(idleTimer); clearTimeout(winTimer);
     flag("is-watch", false); flag("is-glance", false); flag("has-pad", false);
     flag("is-known", true);                              // the visitor has found the plug: the hints can stop
-    flag("is-unplugged", true); flag("is-off", true);
+    flag("is-unplugged", true); flag("is-off", true); flag("is-angry", true);
     DESK.setPower(false);
-
-    var throws = pulls >= 2 ? 2 : 1, t = 460;
     pose("shock");
-    for (var i = 0; i < throws; i++) {
-      (function (nth, start) {
-        later(start, function () { pose("grab"); });
-        later(start + 380, function () { flag("has-slipper", true); pose("windup"); });
-        later(start + 720, function () { pose("throw"); flag("has-slipper", false); launch(nth); });
-      })(i, t);
-      t += 980;
+
+    if (pulls === 1) {
+      // the keyboard: pressed, lifted off the desk in his hand, swung back and thrown
+      later(440, function () { pose("grab"); });
+      later(760, function () { flag("has-kb", true); pose("windup"); });
+      later(1160, function () {
+        var from = wrap.querySelector(".m-kb").getBoundingClientRect();
+        flag("has-kb", false); flag("no-kb", true);
+        pose("throw");
+        launchKeyboard(from);
+      });
+      plugBackIn(2500, 820);
+      return;
     }
-    t += 1300;                                           // the last slipper is in the air, then on the glass
-    later(t, function () { pose("tug"); });
-    later(t + 380, function () { flag("is-unplugged", false); });
-    later(t + 780, function () { flag("is-off", false); DESK.setPower(true); });
-    later(t + 1150, function () {
-      if (pulls < 3) { resume(); return; }
-      busy = false; guarding = true;
-      pose("guard");
-      setTimeout(function () { guarding = false; pulls = 0; resume(); }, 20000);
-    });
+    // himself: up to the glass, three punches, and back
+    later(480, function () { pose("fists"); move(close(), 1000, true); });
+    later(1520, function () { punch(0); });
+    later(2170, function () { punch(1); });
+    later(2820, function () { punch(2); });
+    plugBackIn(3550, 1100);
   }
 
   var hit = wrap.querySelector(".b-plug-hit");
@@ -1020,7 +1100,7 @@ window.__desk = (function () {
   // it, and he checks at once when the mouse comes close to his corner.
   var lastGlance = 0, lastMove = 0;
   function glance() {
-    if (busy || guarding || wrap.classList.contains("is-watch")) return;
+    if (busy || wrap.classList.contains("is-watch")) return;
     lastGlance = Date.now();
     flag("is-glance", true);
     setTimeout(function () { flag("is-glance", false); }, 850);
