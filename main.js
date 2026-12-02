@@ -817,8 +817,9 @@ window.__desk = (function () {
 // a hand over it, and he looks round) and the screen dies and the page's typing
 // stops. The first time he lifts the keyboard off the desk and throws it: it
 // tumbles towards the middle of the screen, hits the glass, cracks it and
-// drops. Every time after that, however often, he walks up to the glass himself
-// and punches it three times. Either way he then walks to the socket, bends, puts the
+// drops. Every time after that, however often, he makes fists, walks up to the
+// glass and punches it three times with his own hands: one arm, the other, and
+// the first again, each a slow pull back and a sudden strike. Either way he then walks to the socket, bends, puts the
 // plug back and returns to the desk. With reduced motion he stands still and
 // the plug is only a drawing.
 (function () {
@@ -829,7 +830,7 @@ window.__desk = (function () {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { wrap.classList.add("is-still"); return; }
 
   wrap.classList.add("is-live");                       // the plug works from here on: its hints may show
-  var POSES = ["typing", "idle", "reach", "gaming", "win", "shock", "grab", "windup", "throw", "fists", "bend"];
+  var POSES = ["typing", "idle", "reach", "gaming", "win", "shock", "grab", "windup", "throw", "fists", "wind-a", "hit-a", "wind-b", "hit-b", "bend"];
   var gen = 0;            // goes up whenever he changes his mind, so steps planned earlier are dropped
   var busy = false;       // in the middle of the plug scene
   var playing = false;    // the controller is what he goes back to when nothing is being typed
@@ -966,23 +967,39 @@ window.__desk = (function () {
     }, 720);
     setTimeout(function () { el.remove(); }, 720 + 1150 + 60);
   }
+  // One punch with his own hand. The arm pulls back slowly; then it swings and
+  // the fist on it comes at the glass: the small fist on the arm is hidden while
+  // a large copy grows from that very spot to the point of the hit, and shrinks
+  // back onto the arm as it returns to guard.
   function punch(nth) {
-    var vw = window.innerWidth, vh = window.innerHeight;
-    // left, right, then square in the middle
-    var side = [-0.08, 0.09, 0][nth % 3], x = vw / 2 + vw * side, y = vh * [0.52, 0.44, 0.5][nth % 3], big = Math.min(vw, vh) * (nth % 3 === 2 ? 1.2 : 1.05) / 200;
-    nth = nth % 2;                                     // which way the fist and the man tilt
-    var el = thing("buddy-fist", FIST);
-    if (!el.animate) { impact(x, y, 2); return; }
-    var start = place(vw / 2, vh * 0.66, big * 0.16, nth ? 14 : -14, 0), hit = place(x, y, big, nth ? -7 : 7, 0);
-    el.style.transform = start;
-    document.body.appendChild(el);
-    el.animate([{ transform: start }, { transform: hit }], { duration: 130, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" });
-    if (man.animate) man.animate([{ transform: css(at) }, { transform: css({ x: at.x, y: at.y, s: at.s * 1.07, r: nth ? 3 : -3 }) }, { transform: css(at) }], { duration: 420, easing: "ease-out" });
-    setTimeout(function () { impact(x, y, 2); }, 130);
-    setTimeout(function () {
-      el.animate([{ transform: hit, opacity: 1 }, { transform: place(vw / 2, vh * 0.7, big * 0.2, 0, 0), opacity: 0.2 }], { duration: 200, easing: "ease-in", fill: "forwards" });
-    }, 330);
-    setTimeout(function () { el.remove(); }, 560);
+    var arm = nth % 2 ? "b" : "a";
+    pose("wind-" + arm);
+    later(270, function () {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var small = wrap.querySelector(".m-fist--" + arm);
+      var from = small.getBoundingClientRect();
+      var sx = from.left + from.width / 2, sy = from.top + from.height / 2, s0 = Math.max(0.05, from.width / 200);
+      // left, right, then square in the middle and a little larger
+      var x = vw / 2 + vw * [-0.08, 0.09, 0][nth % 3], y = vh * [0.52, 0.44, 0.5][nth % 3];
+      var big = Math.min(vw, vh) * (nth % 3 === 2 ? 1.2 : 1.05) / 200, tilt = nth % 2 ? -7 : 7;
+      pose("hit-" + arm);
+      var el = thing("buddy-fist", FIST);
+      if (!el.animate) { impact(x, y, 2); pose("fists"); return; }
+      flag("out-" + arm, true);
+      var start = place(sx, sy, s0, 0, 0), hit = place(x, y, big, tilt, 0);
+      el.style.transform = start;
+      document.body.appendChild(el);
+      el.animate([{ transform: start }, { transform: hit }], { duration: 110, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" });
+      if (man.animate) man.animate([{ transform: css(at) }, { transform: css({ x: at.x, y: at.y, s: at.s * 1.07, r: nth % 2 ? 3 : -3 }) }, { transform: css(at) }], { duration: 420, easing: "ease-out" });
+      setTimeout(function () { impact(x, y, 2); }, 110);
+      setTimeout(function () { pose("fists"); }, 180);        // behind the big fist, the arm is already coming back
+      setTimeout(function () {
+        var to = small.getBoundingClientRect();
+        el.animate([{ transform: hit }, { transform: place(to.left + to.width / 2, to.top + to.height / 2, Math.max(0.05, to.width / 200), 0, 0) }],
+          { duration: 170, easing: "ease-in", fill: "forwards" });
+      }, 300);
+      setTimeout(function () { el.remove(); flag("out-" + arm, false); }, 470);
+    });
   }
   // the screen takes the hit: the page jolts and the glass cracks; a punch also flashes and, on a phone, buzzes
   function impact(x, y, power) {
@@ -1062,7 +1079,7 @@ window.__desk = (function () {
     if (busy) return;
     busy = true; gen++; pulls++;
     clearTimeout(idleTimer); clearTimeout(winTimer);
-    flag("is-watch", false); flag("is-glance", false); flag("has-pad", false);
+    flag("is-watch", false); flag("is-glance", false); flag("has-pad", false); flag("has-fist", false);
     flag("is-known", true);                              // the visitor has found the plug: the hints can stop
     flag("is-unplugged", true); flag("is-off", true); flag("is-angry", true);
     DESK.setPower(false);
@@ -1081,12 +1098,13 @@ window.__desk = (function () {
       plugBackIn(2500, 820);
       return;
     }
-    // himself: up to the glass, three punches, and back
-    later(480, function () { pose("fists"); move(close(), 1000, true); });
+    // himself: fists up, up to the glass, three punches, and back with open hands
+    later(480, function () { flag("has-fist", true); pose("fists"); move(close(), 1000, true); });
     later(1520, function () { punch(0); });
-    later(2170, function () { punch(1); });
-    later(2820, function () { punch(2); });
-    plugBackIn(3550, 1100);
+    later(2300, function () { punch(1); });
+    later(3080, function () { punch(2); });
+    later(3880, function () { flag("has-fist", false); });
+    plugBackIn(3900, 1100);
   }
 
   var hit = wrap.querySelector(".b-plug-hit");

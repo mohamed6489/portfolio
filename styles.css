@@ -700,7 +700,7 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy {
   position: fixed; right: clamp(6px, 2vw, 26px); bottom: 0; z-index: 25; width: 270px; aspect-ratio: 740 / 720;
   pointer-events: none; user-select: none;
-  --lean: 0deg; --head: 0deg; --upper: 0deg; --fore: 0deg;
+  --lean: 0deg; --head: 0deg; --upper: 0deg; --fore: 0deg; --b-upper: 0deg; --b-fore: 0deg;
   --t: 0.36s; --ease: cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 /* a soft patch of the page colour behind him, so text passing under does not tangle with the lines */
@@ -735,11 +735,22 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy__man .m-kb, .buddy__man .m-pad { display: none; }
 .buddy.has-kb .m-kb, .buddy.has-pad .m-pad { display: inline; }
 .buddy.has-kb .d-kb, .buddy.no-kb .d-kb { display: none; }
+/* Fists. With .has-fist the open hand on the keyboard is swapped for a fist on
+   the same wrist, and the arm that rests in his pocket gives way to a second
+   arm, drawn for this, that can come up and punch. While a fist is out at the
+   glass (.out-a, .out-b) its small copy on the arm is hidden. */
+.buddy__man .m-fist *, .buddy__man .m-armb * { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.buddy__man .m-fist * { stroke-width: 20; }               /* drawn four times too large, then scaled down */
+.buddy__man .m-fist .k-solid, .buddy__man .m-armb .k-solid { fill: var(--ink); }
+.buddy__man .m-fist--a, .buddy__man .m-fore-cuff, .buddy__man .m-armb { display: none; }
+.buddy.has-fist .m-fist--a, .buddy.has-fist .m-fore-cuff, .buddy.has-fist .m-armb { display: inline; }
+.buddy.has-fist .m-fore-hand, .buddy.has-fist .m-pocket { display: none; }
+.buddy.out-a .m-fist--a, .buddy.out-b .m-fist--b { visibility: hidden; }
 /* the controller stays level while the forearm that holds it is raised */
 .buddy__man .m-pad { transform-box: fill-box; transform-origin: center; transform: rotate(calc(var(--fore) * -1 - var(--upper))); }
 
 /* joints (the figure is mirrored, so a positive angle turns it anticlockwise on screen) */
-.buddy__man .m-lean, .buddy__man .m-head, .buddy__man .m-upper, .buddy__man .m-fore, .buddy__desk .b-plug {
+.buddy__man .m-lean, .buddy__man .m-head, .buddy__man .m-upper, .buddy__man .m-fore, .buddy__man .m-b-upper, .buddy__man .m-b-fore, .buddy__desk .b-plug {
   transition: transform var(--t) var(--ease);
 }
 .buddy__man .m-lean, .buddy__man .m-lean > .m-l { transform-origin: 160px 690px; }
@@ -750,6 +761,8 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy__man .m-head { transform: rotate(var(--head)); }
 .buddy__man .m-upper { transform: rotate(var(--upper)); }
 .buddy__man .m-fore { transform: rotate(var(--fore)); }
+.buddy__man .m-b-upper { transform-origin: 92px 126px; transform: rotate(var(--b-upper)); }
+.buddy__man .m-b-fore { transform-origin: 92px 222px; transform: rotate(var(--b-fore)); }
 
 /* poses */
 .buddy.is-idle   { --fore: -5deg; --head: -2deg; }
@@ -760,7 +773,12 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy.is-grab   { --fore: 6deg; --head: 9deg; --lean: 4deg; --t: 0.24s; }
 .buddy.is-windup { --upper: -66deg; --fore: -62deg; --head: -6deg; --lean: -9deg; --t: 0.3s; }
 .buddy.is-throw  { --upper: 24deg; --fore: 4deg; --head: 6deg; --lean: 11deg; --t: 0.11s; --ease: cubic-bezier(0.2, 0.9, 0.3, 1); }
-.buddy.is-fists  { --upper: -30deg; --fore: -78deg; --head: 2deg; --t: 0.2s; }
+/* both fists up; then each punch is a slow pull back and a sudden strike, first with one arm, then the other */
+.buddy.is-fists  { --upper: -30deg; --fore: -78deg; --head: 2deg; --b-upper: 22deg; --b-fore: -172deg; --t: 0.2s; }
+.buddy.is-wind-a { --upper: -58deg; --fore: -96deg; --lean: -5deg; --head: -3deg; --b-upper: 22deg; --b-fore: -172deg; --t: 0.26s; --ease: ease-out; }
+.buddy.is-hit-a  { --upper: -4deg; --fore: -34deg; --lean: 6deg; --head: 4deg; --b-upper: 30deg; --b-fore: -160deg; --t: 0.08s; --ease: ease-out; }
+.buddy.is-wind-b { --upper: -30deg; --fore: -78deg; --lean: 5deg; --head: -3deg; --b-upper: 46deg; --b-fore: -150deg; --t: 0.26s; --ease: ease-out; }
+.buddy.is-hit-b  { --upper: -36deg; --fore: -84deg; --lean: -6deg; --head: 4deg; --b-upper: -16deg; --b-fore: -118deg; --t: 0.08s; --ease: ease-out; }
 .buddy.is-bend   { --upper: 38deg; --fore: 34deg; --head: 12deg; --t: 0.3s; }
 /* the mouse is on his plug, or he is just checking on it: he stops and looks */
 .buddy.is-watch, .buddy.is-glance { --head: 15deg; --lean: 2deg; --t: 0.2s; }
