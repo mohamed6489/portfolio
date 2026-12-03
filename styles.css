@@ -690,8 +690,9 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 /* The character at the bottom right: a developer standing at a desk. The figure
    is from Open Peeps by Pablo Stanley (CC0), turned into the site's green; the
    desk is drawn here. He types while the page's text is being typed and plays
-   with a controller when it stops. Pull his plug, as often as you like, and he
-   walks up to the screen and punches it.
+   with a controller when it stops. Pull his plug, as often as you like, and the
+   page goes off like an old television; in the dark he walks up to the screen
+   and punches it, and when he plugs the cable back in the page comes back on.
    The figure is cut into body, upper arm, forearm and head. A pose is a set of
    angles on those joints (the --variables on .buddy); moving between poses is a
    transition, and the small repeating movements run on an inner group (.m-l) so
@@ -707,6 +708,7 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy::before {
   content: ""; position: absolute; inset: -6% -8% 0 -8%; z-index: -1;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 94%, transparent) 62%, transparent);
+  transition: opacity 0.3s 0.55s;
 }
 .buddy__desk { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .buddy__desk *, .buddy__man .m-kb *, .buddy__man .m-pad * { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -869,6 +871,92 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 @keyframes buddy-crack { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes buddy-crack-draw { to { stroke-dashoffset: 0; } }
 
+/* The power cut. Pulling the plug switches the whole page off like an old
+   television: the picture folds into a bright line, the line into a dot, and
+   the dot fades, leaving black. The <i> is what is left of the picture: the
+   page still shows inside it, washed with light, and its shadow paints all
+   round it black. This layer lies under the character, so he, his desk, his
+   fists and the cracks still show in the dark; the mouse's lamp goes out with
+   the page. When he plugs the cable back in, it all happens in reverse and the
+   layer goes. While it is there, the page under it cannot be clicked. */
+.buddy-tv { position: fixed; inset: 0; z-index: 24; overflow: hidden; contain: strict; }
+.buddy-tv i {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-50%, -50%);
+  background: rgba(234, 255, 242, 0);
+  box-shadow: 0 0 0 0 rgba(234, 255, 242, 0), 0 0 0 0 rgba(79, 224, 138, 0), 0 0 0 200vmax #000;
+}
+.buddy-tv.is-off i { animation: buddy-tv-off 1s forwards; }
+.buddy-tv.is-on i { animation: buddy-tv-on 0.75s forwards; }
+html.is-blackout .lamp { opacity: 0; }
+/* his patch would be a dark smudge on the flaring picture: it goes out with the
+   light and comes back once the picture has settled */
+html.is-blackout .buddy::before { opacity: 0; transition: opacity 0.15s; }
+@keyframes buddy-tv-off {
+  0% {
+    width: 100%; height: 100%; border-radius: 0; background: rgba(234, 255, 242, 0);
+    box-shadow: 0 0 0 0 rgba(234, 255, 242, 0), 0 0 0 0 rgba(79, 224, 138, 0), 0 0 0 200vmax #000;
+    animation-timing-function: ease-out;
+  }
+  5% {                                                       /* the picture flares as it goes */
+    width: 100%; height: 100%; border-radius: 0; background: rgba(234, 255, 242, 0.3);
+    box-shadow: 0 0 0 0 rgba(234, 255, 242, 0), 0 0 0 0 rgba(79, 224, 138, 0), 0 0 0 200vmax #000;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  24% {                                                      /* folded into a line */
+    width: 100%; height: 2px; border-radius: 0; background: rgba(234, 255, 242, 1);
+    box-shadow: 0 0 18px 3px rgba(234, 255, 242, 0.8), 0 0 50px 10px rgba(79, 224, 138, 0.35), 0 0 0 200vmax #000;
+    animation-timing-function: linear;
+  }
+  28% {
+    width: 100%; height: 2px; border-radius: 50%; background: rgba(234, 255, 242, 1);
+    box-shadow: 0 0 18px 3px rgba(234, 255, 242, 0.8), 0 0 50px 10px rgba(79, 224, 138, 0.35), 0 0 0 200vmax #000;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4);
+  }
+  46% {                                                      /* and the line into a dot */
+    width: 8px; height: 8px; border-radius: 50%; background: rgba(234, 255, 242, 1);
+    box-shadow: 0 0 16px 6px rgba(234, 255, 242, 0.95), 0 0 56px 18px rgba(79, 224, 138, 0.45), 0 0 0 200vmax #000;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    width: 0; height: 0; border-radius: 50%; background: rgba(234, 255, 242, 0);
+    box-shadow: 0 0 16px 0 rgba(234, 255, 242, 0), 0 0 56px 0 rgba(79, 224, 138, 0), 0 0 0 200vmax #000;
+  }
+}
+@keyframes buddy-tv-on {
+  0% {
+    width: 0; height: 0; border-radius: 50%; background: rgba(234, 255, 242, 1);
+    box-shadow: 0 0 16px 0 rgba(234, 255, 242, 0), 0 0 56px 0 rgba(79, 224, 138, 0), 0 0 0 200vmax #000;
+    animation-timing-function: ease-out;
+  }
+  10% {                                                      /* a dot */
+    width: 8px; height: 8px; border-radius: 50%; background: rgba(234, 255, 242, 1);
+    box-shadow: 0 0 16px 6px rgba(234, 255, 242, 0.95), 0 0 56px 18px rgba(79, 224, 138, 0.45), 0 0 0 200vmax #000;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  30% {                                                      /* that stretches into a line */
+    width: 100%; height: 2px; border-radius: 50%; background: rgba(234, 255, 242, 1);
+    box-shadow: 0 0 18px 3px rgba(234, 255, 242, 0.8), 0 0 50px 10px rgba(79, 224, 138, 0.35), 0 0 0 200vmax #000;
+    animation-timing-function: linear;
+  }
+  34% {
+    width: 100%; height: 2px; border-radius: 0; background: rgba(234, 255, 242, 1);
+    box-shadow: 0 0 18px 3px rgba(234, 255, 242, 0.8), 0 0 50px 10px rgba(79, 224, 138, 0.35), 0 0 0 200vmax #000;
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
+  58% {                                                      /* that opens into the picture, still too bright */
+    width: 100%; height: 100%; border-radius: 0; background: rgba(234, 255, 242, 0.55);
+    box-shadow: 0 0 0 0 rgba(234, 255, 242, 0), 0 0 0 0 rgba(79, 224, 138, 0), 0 0 0 200vmax #000;
+    animation-timing-function: ease-out;
+  }
+  70% { background: rgba(234, 255, 242, 0.1); }             /* and settles with a flicker */
+  77% { background: rgba(234, 255, 242, 0.3); }
+  86% { background: rgba(234, 255, 242, 0.05); }
+  100% {
+    width: 100%; height: 100%; border-radius: 0; background: rgba(234, 255, 242, 0);
+    box-shadow: 0 0 0 0 rgba(234, 255, 242, 0), 0 0 0 0 rgba(79, 224, 138, 0), 0 0 0 200vmax #000;
+  }
+}
+
 @media (max-width: 640px) {
   .buddy { width: 158px; right: 2px; }
   .buddy__sign { top: 39%; right: 86%; font-size: 9px; padding: 4px 6px 4px; }
@@ -877,4 +965,4 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
   .buddy__desk .b-plug-hit { transform-box: fill-box; transform-origin: center; transform: scale(1.15); }
   .buddy__desk .b-spark, .buddy__desk .b-spark * { stroke-width: 10; }
 }
-@media print { .buddy { display: none; } }
+@media print { .buddy, .buddy-tv { display: none; } }

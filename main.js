@@ -814,12 +814,14 @@ window.__desk = (function () {
 // The character at the bottom right, standing at his desk. He types while the
 // page's text is being typed, and when it has been quiet for a moment he takes
 // a controller out of his pocket and plays. Pull his plug (the mouse turns into
-// a hand over it, and he looks round) and the screen dies and the page's typing
-// stops. Every time, however often, he makes fists, walks up to the glass and
-// punches it three times with his own hands: one arm, the other, and the first
-// again, each a slow pull back and a sudden strike. He then walks to the socket,
-// bends, puts the plug back and returns to the desk. With reduced motion he stands still and
-// the plug is only a drawing.
+// a hand over it, and he looks round) and the power goes: the whole page turns
+// off like an old television and its typing stops, and only he and his desk
+// show on the black. Every time, however often, he makes fists, walks up to the
+// glass and punches it three times with his own hands: one arm, the other, and
+// the first again, each a slow pull back and a sudden strike. He then walks to
+// the socket, bends and puts the plug back, the page comes back on, and he
+// returns to the desk. With reduced motion he stands still and the plug is only
+// a drawing.
 (function () {
   var wrap = document.querySelector(".buddy");
   var DESK = window.__desk;
@@ -1023,13 +1025,35 @@ window.__desk = (function () {
     setTimeout(function () { svg.remove(); }, 2600);
   }
 
+  // ---------- the power cut ----------
+  // Without power the page goes off like an old television (styles.css draws
+  // it) and comes back on the same way. Whatever becomes of the scene, the page
+  // is never left dark for more than a few seconds.
+  var tv = null, tvSafety = 0;
+  function screenOff() {
+    if (tv) return;
+    tv = thing("buddy-tv is-off", "<i></i>");
+    document.body.appendChild(tv);
+    document.documentElement.classList.add("is-blackout");
+    tvSafety = setTimeout(screenOn, 9000);
+  }
+  function screenOn() {
+    if (!tv) return;
+    var old = tv;
+    tv = null; clearTimeout(tvSafety);
+    old.classList.remove("is-off"); old.classList.add("is-on");
+    document.documentElement.classList.remove("is-blackout");
+    setTimeout(function () { old.remove(); }, 800);
+  }
+
   // ---------- the plug ----------
-  // From wherever he is: walks to the socket, bends, pushes the plug in, comes
-  // back to the desk and carries on. t is when to start, counted from the pull.
+  // From wherever he is: walks to the socket, bends, pushes the plug in (the
+  // page comes back on), comes back to the desk and carries on. t is when to
+  // start, counted from the pull.
   function plugBackIn(t, walk) {
     later(t, function () { pose("idle"); move(socket(0), walk, true); });
     later(t + walk, function () { pose("bend"); move(socket(-17), 280, false); });
-    later(t + walk + 420, function () { flag("is-unplugged", false); });
+    later(t + walk + 420, function () { screenOn(); flag("is-unplugged", false); });
     later(t + walk + 800, function () { flag("is-off", false); DESK.setPower(true); pose("idle"); move({ x: 0, y: 0, s: 1, r: 0 }, 720, true); });
     later(t + walk + 1560, function () {
       flag("is-angry", false);
@@ -1044,6 +1068,7 @@ window.__desk = (function () {
     flag("is-known", true);                              // the visitor has found the plug: the hints can stop
     flag("is-unplugged", true); flag("is-off", true); flag("is-angry", true);
     DESK.setPower(false);
+    screenOff();
     pose("shock");
 
     // himself: fists up, up to the glass, three punches, and back with open hands
