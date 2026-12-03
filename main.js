@@ -818,10 +818,13 @@ window.__desk = (function () {
 // off like an old television and its typing stops, and only he and his desk
 // show on the black. Every time, however often, he makes fists, walks up to the
 // glass and punches it three times with his own hands: one arm, the other, and
-// the first again, each a slow pull back and a sudden strike. He then walks to
-// the socket, bends and puts the plug back, the page comes back on, and he
-// returns to the desk. With reduced motion he stands still and the plug is only
-// a drawing.
+// the first again, each a slow pull back and a sudden strike. The third fist
+// stays on the glass and asks a question with two buttons, and the page stays
+// dark until it is answered: "Let's work together" (the page comes back at the
+// contact section, and he calms down) or "Ctrl+Z" (Esc and Ctrl+Z on the
+// keyboard do the same). Either way he then walks to the socket, bends and puts
+// the plug back, the page comes back on, and he returns to the desk. With
+// reduced motion he stands still and the plug is only a drawing.
 (function () {
   var wrap = document.querySelector(".buddy");
   var DESK = window.__desk;
@@ -930,6 +933,14 @@ window.__desk = (function () {
     "<path class='f-line' d='M70 40L68 94M108 36L108 96M146 36L148 94M34 96Q106 108 184 92'/>" +
     "<path d='M38 122Q78 100 130 114Q150 120 144 138Q138 150 114 146L60 154Q34 154 38 122Z'/>" +
     "<path class='f-line' d='M52 60q4 8 2 18M90 56q4 9 2 20M128 56q4 9 2 20M164 60q3 8 1 16'/></svg>";
+  // Where a punch lands, for the screen as it is now: left, right, then square in
+  // the middle and a little larger. s is the fist's scale (it is drawn 200 wide),
+  // r its tilt in degrees.
+  function aimAt(nth) {
+    var vw = window.innerWidth, vh = window.innerHeight, last = nth % 3 === 2;
+    return { x: vw / 2 + vw * [-0.08, 0.09, 0][nth % 3], y: vh * [0.52, 0.44, 0.5][nth % 3],
+             s: Math.min(vw, vh) * (last ? 1.2 : 1.05) / 200, r: nth % 2 ? -7 : 7 };
+  }
 
   // One punch with his own hand. The arm pulls back slowly; then it swings and
   // the fist on it comes at the glass: the small fist on the arm is hidden while
@@ -939,23 +950,29 @@ window.__desk = (function () {
     var arm = nth % 2 ? "b" : "a";
     pose("wind-" + arm);
     later(270, function () {
-      var vw = window.innerWidth, vh = window.innerHeight;
       var small = wrap.querySelector(".m-fist--" + arm);
       var from = small.getBoundingClientRect();
       var sx = from.left + from.width / 2, sy = from.top + from.height / 2, s0 = Math.max(0.05, from.width / 200);
-      // left, right, then square in the middle and a little larger
-      var x = vw / 2 + vw * [-0.08, 0.09, 0][nth % 3], y = vh * [0.52, 0.44, 0.5][nth % 3];
-      var last = nth % 3 === 2, big = Math.min(vw, vh) * (last ? 1.2 : 1.05) / 200, tilt = nth % 2 ? -7 : 7;
+      var aim = aimAt(nth), x = aim.x, y = aim.y, last = nth % 3 === 2;
+      var start = place(sx, sy, s0, 0, 0), hit = place(x, y, aim.s, aim.r, 0);
       pose("hit-" + arm);
       var el = thing("buddy-fist", FIST);
-      if (!el.animate) { impact(x, y, last); pose("fists"); return; }
+      if (!el.animate) {                                 // no animation here: the hit, and on the last one the fist just stays
+        impact(x, y, last);
+        if (!last) { pose("fists"); return; }
+        flag("out-" + arm, true);
+        el.style.transform = hit;
+        document.body.appendChild(el);
+        offer(el, arm, nth, aim);
+        return;
+      }
       flag("out-" + arm, true);
-      var start = place(sx, sy, s0, 0, 0), hit = place(x, y, big, tilt, 0);
       el.style.transform = start;
       document.body.appendChild(el);
       el.animate([{ transform: start }, { transform: hit }], { duration: 110, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" });
       if (man.animate) man.animate([{ transform: css(at) }, { transform: css({ x: at.x, y: at.y, s: at.s * 1.07, r: nth % 2 ? 3 : -3 }) }, { transform: css(at) }], { duration: 420, easing: "ease-out" });
       setTimeout(function () { impact(x, y, last); }, 110);
+      if (last) { setTimeout(function () { offer(el, arm, nth, aim); }, 260); return; }   // the last one stays on the glass
       setTimeout(function () { pose("fists"); }, 180);        // behind the big fist, the arm is already coming back
       setTimeout(function () {
         var to = small.getBoundingClientRect();
@@ -979,9 +996,11 @@ window.__desk = (function () {
     if (flash.animate) flash.animate([{ opacity: 0.2 }, { opacity: 0 }], { duration: 200, easing: "ease-out" });
     setTimeout(function () { flash.remove(); }, 220);
     try { if (navigator.vibrate) navigator.vibrate(last ? 420 : 220); } catch (e) { /* no vibration here */ }
-    crack(x, y);
+    var c = crack(x, y, last);
+    if (last) heldCrack = c;
   }
-  function crack(x, y) {
+  // a held crack stays until the fist in it leaves the glass (see releaseCrack)
+  function crack(x, y, held) {
     var NS = "http://www.w3.org/2000/svg";
     var size = Math.min(window.innerWidth, window.innerHeight) * 0.95;
     var svg = document.createElementNS(NS, "svg");
@@ -1022,7 +1041,9 @@ window.__desk = (function () {
       }
     });
     document.body.appendChild(svg);
-    setTimeout(function () { svg.remove(); }, 2600);
+    if (held) svg.classList.add("is-held");
+    else setTimeout(function () { svg.remove(); }, 2600);
+    return svg;
   }
 
   // ---------- the power cut ----------
@@ -1046,10 +1067,146 @@ window.__desk = (function () {
     setTimeout(function () { old.remove(); }, 800);
   }
 
+  // ---------- the question ----------
+  // The third fist stays on the glass just as it hit, the same size, place and
+  // tilt, and becomes a dialog: a line fades in across its fingers and two
+  // buttons on its thumb (styles.css). The dark waits for the answer; then the
+  // fist comes off the glass onto his arm and he goes to plug the cable back in.
+  var ask = null, askKeys = null, askFit = null, askWait = 0, askFist = null, askArm = "a", askNth = 2, askRest = "", heldCrack = null;
+  function offer(fist, arm, nth, aim) {
+    clearTimeout(tvSafety);                              // the page stays dark until the visitor answers
+    askFist = fist; askArm = arm; askNth = nth;
+    try {
+      var cta = document.querySelector(".hero .btn--solid");   // the same invitation as the top of the page
+      var box = document.createElement("div");
+      box.className = "buddy-pop";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      box.setAttribute("aria-labelledby", "buddy-pop-t");
+      box.tabIndex = -1;                                 // focus lands on the dialog, so no ring shows until Tab is used
+      box.innerHTML = "<p class='buddy-pop__t' id='buddy-pop-t'><span>Now that I have<br>your <em>attention</em></span></p><div class='buddy-pop__acts'></div>";
+      var work = document.createElement("a"), undo = document.createElement("button");
+      work.className = "btn btn--solid";
+      work.href = cta ? cta.getAttribute("href") : "#contact";
+      work.textContent = cta ? cta.textContent : "Let's work together";
+      undo.type = "button";
+      undo.className = "btn";
+      undo.textContent = "Ctrl+Z";
+      undo.title = "Undo: put the plug back in";
+      undo.setAttribute("aria-keyshortcuts", "Control+Z");
+      box.lastChild.appendChild(work);
+      box.lastChild.appendChild(undo);
+      document.body.appendChild(box);
+      ask = box;
+      fitAsk(aim);                                       // the numbers the punch used, not a measurement: the hit still shakes the page
+      setTimeout(function () {
+        if (ask !== box) return;
+        box.classList.add("is-on");
+        box.focus({ preventScroll: true });
+      }, 240);
+      // A turned phone or a resized window: the fist and its words move to the
+      // new middle together, so the buttons stay on the screen. A phone's
+      // address bar coming and going is not worth the jump.
+      var vw0 = window.innerWidth, vh0 = window.innerHeight;
+      askFit = function () {
+        clearTimeout(askWait);
+        askWait = setTimeout(function () {
+          var w = window.innerWidth, h = window.innerHeight;
+          if (!ask || (w === vw0 && Math.abs(h - vh0) < h * 0.25)) return;
+          vw0 = w; vh0 = h;
+          fitAsk(aimAt(askNth));
+        }, 200);
+      };
+      window.addEventListener("resize", askFit);
+      work.addEventListener("click", function (e) { e.preventDefault(); answer(true); });
+      undo.addEventListener("click", function () { answer(false); });
+      askKeys = function (e) {
+        var z = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.code === "KeyZ" || e.key === "z" || e.key === "Z");
+        if (e.key === "Escape" || z) { e.preventDefault(); answer(false); }
+        else if (e.key === "Tab") {                      // focus stays on the two buttons
+          e.preventDefault();
+          var at = document.activeElement;
+          (at === work ? undo : at === undo ? work : e.shiftKey ? undo : work).focus();
+        }
+      };
+      document.addEventListener("keydown", askKeys, true);
+    } catch (err) {
+      if (ask) ask.remove();
+      ask = null;
+      window.removeEventListener("resize", askFit);
+      clearTimeout(askWait);
+      finish(0);                                         // no question, then: on with the scene as before
+    }
+  }
+  // The fist, its words and its crack, all at one spot (see aimAt)
+  function fitAsk(aim) {
+    askRest = place(aim.x, aim.y, aim.s, aim.r, 0);
+    if (askFist) {
+      askFist.style.transform = askRest;
+      if (askFist.getAnimations) askFist.getAnimations().forEach(function (a) { a.cancel(); });
+    }
+    ask.style.width = (200 * aim.s).toFixed(1) + "px";
+    ask.style.transform = "translate(" + aim.x.toFixed(1) + "px," + aim.y.toFixed(1) + "px) translate(-50%,-50%) rotate(" + aim.r + "deg)";
+    if (heldCrack) { heldCrack.style.left = aim.x + "px"; heldCrack.style.top = aim.y + "px"; }
+  }
+  function answer(work) {
+    var box = ask;
+    if (!box) return;
+    ask = null;
+    document.removeEventListener("keydown", askKeys, true);
+    window.removeEventListener("resize", askFit);
+    clearTimeout(askWait);
+    box.classList.remove("is-on");
+    box.classList.add("is-going");
+    setTimeout(function () { box.remove(); }, 220);
+    if (work) {
+      flag("is-angry", false);                           // that is all he wanted
+      jumpTo(box.querySelector(".btn--solid").getAttribute("href"));
+    }
+    finish(220);
+  }
+  // Off the glass and back to the socket; t is when, from now.
+  function finish(t) {
+    tvSafety = setTimeout(screenOn, 9000);               // from here on, the page is never left dark
+    releaseCrack();
+    pose("fists");
+    var fist = askFist, arm = askArm, rest = askRest;
+    askFist = null;
+    setTimeout(function () {
+      if (fist && fist.animate && rest) {
+        var to = wrap.querySelector(".m-fist--" + arm).getBoundingClientRect();
+        fist.animate([{ transform: rest }, { transform: place(to.left + to.width / 2, to.top + to.height / 2, Math.max(0.05, to.width / 200), 0, 0) }],
+          { duration: 170, easing: "ease-in", fill: "forwards" });
+      }
+      setTimeout(function () { if (fist) fist.remove(); flag("out-" + arm, false); }, 170);
+    }, t);
+    later(t + 230, function () { flag("has-fist", false); });
+    plugBackIn(t + 250, 1100);
+  }
+  function releaseCrack() {
+    var c = heldCrack;
+    heldCrack = null;
+    if (!c) return;
+    c.classList.remove("is-held");
+    c.classList.add("is-going");
+    setTimeout(function () { c.remove(); }, 650);
+  }
+  // In the dark, straight to where the link points, so the page comes back on there.
+  function jumpTo(href) {
+    var el = href && href.charAt(0) === "#" ? document.getElementById(href.slice(1)) : null;
+    if (!el) return;
+    var root = document.documentElement, was = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    el.scrollIntoView({ block: "start" });
+    root.style.scrollBehavior = was;
+    var first = el.querySelector("a[href], button");     // and the keyboard carries on from there
+    if (first) first.focus({ preventScroll: true });
+  }
+
   // ---------- the plug ----------
   // From wherever he is: walks to the socket, bends, pushes the plug in (the
   // page comes back on), comes back to the desk and carries on. t is when to
-  // start, counted from the pull.
+  // start, counted from now.
   function plugBackIn(t, walk) {
     later(t, function () { pose("idle"); move(socket(0), walk, true); });
     later(t + walk, function () { pose("bend"); move(socket(-17), 280, false); });
@@ -1076,8 +1233,7 @@ window.__desk = (function () {
     later(1520, function () { punch(0); });
     later(2300, function () { punch(1); });
     later(3080, function () { punch(2); });
-    later(3880, function () { flag("has-fist", false); });
-    plugBackIn(3900, 1100);
+    // the third fist stays on the glass with a question; the rest waits for the answer (finish)
   }
 
   var hit = wrap.querySelector(".b-plug-hit");

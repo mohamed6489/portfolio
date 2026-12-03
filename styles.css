@@ -692,7 +692,8 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
    desk is drawn here. He types while the page's text is being typed and plays
    with a controller when it stops. Pull his plug, as often as you like, and the
    page goes off like an old television; in the dark he walks up to the screen
-   and punches it, and when he plugs the cable back in the page comes back on.
+   and punches it, and his last punch stays on the glass with a question. Once
+   it is answered he plugs the cable back in and the page comes back on.
    The figure is cut into body, upper arm, forearm and head. A pose is a set of
    angles on those joints (the --variables on .buddy); moving between poses is a
    transition, and the small repeating movements run on an inner group (.m-l) so
@@ -870,6 +871,44 @@ h1, h2, h3, .hero__name, .lane__label { font-weight: 700; text-transform: capita
 .buddy-crack path.b-thin { stroke-width: 1.2; opacity: 0.7; animation-delay: 0.08s; }
 @keyframes buddy-crack { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes buddy-crack-draw { to { stroke-dashoffset: 0; } }
+/* the cracks round the fist that stays on the glass last until it leaves */
+.buddy-crack.is-held { animation: none; }
+.buddy-crack.is-going { animation: buddy-crack-out 0.6s ease-in forwards; }
+@keyframes buddy-crack-out { to { opacity: 0; } }
+
+/* The question. The third fist stays on the glass just as it hit, and its
+   words fade in on it: the line across the fingers, the two buttons on the
+   thumb. This layer is the fist's twin, with no drawing of its own: main.js
+   gives it the fist's size, place and tilt, so percentages here are spots on
+   the fist (drawn 200 by 190) and cqw is a hundredth of its width. The fist's
+   own lines stay behind the words; a dark halo round the letters keeps the
+   lines from crossing them. */
+.buddy-pop {
+  position: fixed; left: 0; top: 0; z-index: 36;
+  aspect-ratio: 200 / 190; container-type: inline-size;
+  pointer-events: none; opacity: 0; transition: opacity 0.24s;
+}
+.buddy-pop.is-on { opacity: 1; }
+.buddy-pop.is-going { opacity: 0; transition-duration: 0.2s; }
+.buddy-pop:focus { outline: none; }                               /* the dialog itself takes focus; the buttons get the ring once Tab is used */
+.buddy-pop__t {
+  position: absolute; left: 15.5%; top: 20%; width: 75%; height: 30%; margin: 0;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 700 clamp(19px, 4.4cqw, 44px)/1.12 var(--sans); color: var(--text);
+  text-shadow: 0 0 1px var(--ink), 0 0 2px var(--ink), 0 0 4px var(--ink), 0 0 7px var(--ink), 0 0 11px var(--ink);
+}
+.buddy-pop__t em { font-style: normal; color: var(--green); }
+.buddy-pop__acts {
+  position: absolute; left: 19%; top: 61%; width: 56%; height: 14.5%;
+  display: flex; align-items: center; justify-content: center; gap: max(6px, 1.4cqw);
+}
+.buddy-pop .btn {
+  flex: none; pointer-events: auto; white-space: nowrap;
+  min-height: clamp(38px, 5.8cqw, 58px); padding: 0 0.9em; font-size: clamp(12px, 2.7cqw, 21px);
+}
+.buddy-pop .btn:not(.btn--solid) { background: var(--ink); }    /* a <button>: the fist's own dark, not the browser's grey */
+.buddy-pop__t, .buddy-pop__acts { opacity: 0; transform: translateY(5px); transition: opacity 0.3s 0.12s, transform 0.3s 0.12s; }
+.buddy-pop.is-on .buddy-pop__t, .buddy-pop.is-on .buddy-pop__acts { opacity: 1; transform: none; }
 
 /* The power cut. Pulling the plug switches the whole page off like an old
    television: the picture folds into a bright line, the line into a dot, and
@@ -965,4 +1004,4 @@ html.is-blackout .buddy::before { opacity: 0; transition: opacity 0.15s; }
   .buddy__desk .b-plug-hit { transform-box: fill-box; transform-origin: center; transform: scale(1.15); }
   .buddy__desk .b-spark, .buddy__desk .b-spark * { stroke-width: 10; }
 }
-@media print { .buddy, .buddy-tv { display: none; } }
+@media print { .buddy, .buddy-tv, .buddy-pop { display: none; } }
