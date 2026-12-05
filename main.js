@@ -1050,7 +1050,7 @@ window.__desk = (function () {
   // Without power the page goes off like an old television (styles.css draws
   // it) and comes back on the same way. Whatever becomes of the scene, the page
   // is never left dark for more than a few seconds.
-  var tv = null, tvSafety = 0;
+  var tv = null, tvSafety = 0, goAfter = "";
   function screenOff() {
     if (tv) return;
     tv = thing("buddy-tv is-off", "<i></i>");
@@ -1065,6 +1065,11 @@ window.__desk = (function () {
     old.classList.remove("is-off"); old.classList.add("is-on");
     document.documentElement.classList.remove("is-blackout");
     setTimeout(function () { old.remove(); }, 800);
+    if (goAfter) {                                       // the answer pointed somewhere: the page comes back on where it was, then goes there
+      var href = goAfter;
+      goAfter = "";
+      setTimeout(function () { glideTo(href); }, 1000);
+    }
   }
 
   // ---------- the question ----------
@@ -1161,7 +1166,9 @@ window.__desk = (function () {
     setTimeout(function () { box.remove(); }, 220);
     if (work) {
       flag("is-angry", false);                           // that is all he wanted
-      jumpTo(box.querySelector(".btn--solid").getAttribute("href"));
+      var href = box.querySelector(".btn--solid").getAttribute("href");
+      if (tv) goAfter = href;                            // once the light is back (screenOn)
+      else glideTo(href);
     }
     finish(220);
   }
@@ -1191,16 +1198,38 @@ window.__desk = (function () {
     c.classList.add("is-going");
     setTimeout(function () { c.remove(); }, 650);
   }
-  // In the dark, straight to where the link points, so the page comes back on there.
-  function jumpTo(href) {
+  // The page glides to where a link points, slowly enough to be seen travelling
+  // there. The spot is measured again every frame, in case something above it
+  // changes size on the way. A wheel, touch, key or click from the visitor stops
+  // it where it is. (With reduced motion this scene never runs.)
+  function glideTo(href) {
     var el = href && href.charAt(0) === "#" ? document.getElementById(href.slice(1)) : null;
     if (!el) return;
     var root = document.documentElement, was = root.style.scrollBehavior;
-    root.style.scrollBehavior = "auto";
-    el.scrollIntoView({ block: "start" });
-    root.style.scrollBehavior = was;
-    var first = el.querySelector("a[href], button");     // and the keyboard carries on from there
-    if (first) first.focus({ preventScroll: true });
+    var pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    var spot = function () { return Math.max(0, Math.min(window.scrollY + el.getBoundingClientRect().top - pad, root.scrollHeight - window.innerHeight)); };
+    var from = window.scrollY, ms = Math.min(2000, Math.max(700, Math.abs(spot() - from) * 0.28)), t0 = 0, raf = 0;
+    var stops = ["wheel", "touchstart", "keydown", "pointerdown"];
+    function land() {
+      var first = el.querySelector("a[href], button");   // and the keyboard carries on from there
+      if (first) first.focus({ preventScroll: true });
+    }
+    function stop() {
+      cancelAnimationFrame(raf);
+      root.style.scrollBehavior = was;
+      stops.forEach(function (n) { window.removeEventListener(n, stop, true); });
+    }
+    if (!window.requestAnimationFrame) { window.scrollTo(0, spot()); land(); return; }
+    root.style.scrollBehavior = "auto";                  // one step a frame, not a smooth scroll started every frame
+    stops.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+    raf = requestAnimationFrame(function step(now) {
+      if (!t0) t0 = now;
+      var k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
+      window.scrollTo(0, from + (spot() - from) * e);
+      if (k < 1) { raf = requestAnimationFrame(step); return; }
+      stop();
+      land();
+    });
   }
 
   // ---------- the plug ----------
